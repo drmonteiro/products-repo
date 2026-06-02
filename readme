@@ -1,0 +1,17 @@
+Backend:
+First-time setup (once):
+cd product-agent
+python -m venv .venv
+source .venv/bin/activate
+pip install -r requirements.txt
+cp .env.example .env
+# edit .env with your API keys (Ollie: OLLIE_BASE_URL, OLLIE_API_KEY, OLLIE_TENANT=decoproteste)
+
+cd product-agent
+source .venv/bin/activate   # after first-time setup
+uvicorn app.main:app --reload --port 8040
+
+Frontend:
+
+cd frontend
+./serve.sh

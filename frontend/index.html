@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="pt">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>DECO Product Agent</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <div class="layout">
+      <aside class="sidebar" id="sidebar" aria-label="Conversas recentes">
+        <div class="sidebar__inner">
+          <div class="sidebar__top">
+            <div class="brand">
+              <div class="brand__mark" aria-hidden="true">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
+                  <path d="M12 2L3 7v10l9 5 9-5V7l-9-5z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+                  <path d="M12 12l9-5M12 12L3 7M12 12v10" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+                </svg>
+              </div>
+              <div>
+                <strong class="brand__name">Product Agent</strong>
+                <span class="brand__tag">DECO Proteste</span>
+              </div>
+            </div>
+            <button type="button" id="new-chat-btn" class="btn btn--primary btn--block">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+              </svg>
+              Nova conversa
+            </button>
+          </div>
+
+          <div class="sidebar__section">
+            <div class="sidebar__section-head">
+              <h2>Recentes</h2>
+              <span id="session-count" class="sidebar__count">0</span>
+            </div>
+            <ul id="session-list" class="session-list"></ul>
+            <p id="session-empty" class="session-empty">
+              <span class="session-empty__icon">💬</span>
+              As tuas conversas aparecem aqui
+            </p>
+          </div>
+
+          <details class="sidebar__settings">
+            <summary>
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <circle cx="12" cy="12" r="3" stroke="currentColor" stroke-width="2"/>
+                <path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+              </svg>
+              Definições
+            </summary>
+            <label for="api-url">URL da API</label>
+            <input id="api-url" type="url" value="http://127.0.0.1:8040" spellcheck="false" />
+            <label class="toggle">
+              <input id="use-stream" type="checkbox" checked />
+              <span class="toggle__track"></span>
+              <span>Streaming + logs em tempo real</span>
+            </label>
+          </details>
+        </div>
+      </aside>
+
+      <div class="main">
+        <header class="topbar">
+          <button type="button" id="sidebar-toggle" class="icon-btn topbar__menu" aria-label="Abrir menu">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+          </button>
+          <div class="topbar__info">
+            <h1 id="chat-title">Nova conversa</h1>
+            <p id="chat-subtitle">Pergunta sobre produtos, comparações ou reviews</p>
+          </div>
+          <div id="api-status" class="status-pill status-pill--unknown" title="Estado da API">
+            <span class="status-pill__dot"></span>
+            <span class="status-pill__text">API</span>
+          </div>
+        </header>
+
+        <div class="chat-wrap">
+          <main id="chat" class="chat" aria-live="polite">
+            <div id="welcome" class="welcome">
+              <div class="welcome__hero">
+                <div class="welcome__badge">Assistente de produtos</div>
+                <h2>O que queres saber?</h2>
+                <p>Pesquisa produtos, compara modelos, encontra links de compra e lê reviews — tudo num só sítio.</p>
+              </div>
+              <div class="welcome__grid">
+                <button type="button" class="suggestion" data-query="quero um Dyson aspirador">
+                  <span class="suggestion__icon">🌀</span>
+                  <span class="suggestion__label">Dyson aspirador</span>
+                  <span class="suggestion__hint">Afiliados + reviews</span>
+                </button>
+                <button type="button" class="suggestion" data-query="Quero comprar um Dyson V15 Detect">
+                  <span class="suggestion__icon">🔍</span>
+                  <span class="suggestion__label">Dyson V15 Detect</span>
+                  <span class="suggestion__hint">Pesquisa completa</span>
+                </button>
+                <button type="button" class="suggestion" data-query="Frigorífico Samsung classe A">
+                  <span class="suggestion__icon">⚡</span>
+                  <span class="suggestion__label">Frigorífico energia</span>
+                  <span class="suggestion__hint">Caminho EPREL</span>
+                </button>
+                <button type="button" class="suggestion" data-query="Compara Samsung S24 com iPhone 16">
+                  <span class="suggestion__icon">⚖️</span>
+                  <span class="suggestion__label">Comparar telemóveis</span>
+                  <span class="suggestion__hint">Dois produtos</span>
+                </button>
+              </div>
+            </div>
+          </main>
+        </div>
+
+        <footer class="composer">
+          <div class="composer__inner">
+            <form id="ask-form">
+              <div class="composer__field">
+                <textarea
+                  id="query"
+                  rows="1"
+                  placeholder="Pergunta sobre um produto…"
+                  required
+                ></textarea>
+                <button id="submit-btn" type="submit" class="composer__send" aria-label="Enviar">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
+                    <path d="M22 2L11 13M22 2l-7 20-4-9-9-4 20-7z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                  </svg>
+                </button>
+              </div>
+              <p class="composer__hint">Enter para enviar · Shift+Enter nova linha</p>
+            </form>
+          </div>
+        </footer>
+      </div>
+    </div>
+
+    <div id="sidebar-backdrop" class="sidebar-backdrop hidden"></div>
+
+    <template id="message-user-template">
+      <article class="msg msg--user">
+        <div class="msg__avatar msg__avatar--user" aria-hidden="true">Tu</div>
+        <div class="msg__content">
+          <div class="msg__label">Tu</div>
+          <div class="msg__bubble"></div>
+        </div>
+      </article>
+    </template>
+
+    <template id="message-agent-template">
+      <article class="msg msg--agent">
+        <div class="msg__avatar msg__avatar--agent" aria-hidden="true">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
+            <path d="M12 2a4 4 0 0 1 4 4v1a4 4 0 0 1-8 0V6a4 4 0 0 1 4-4z" stroke="currentColor" stroke-width="1.8"/>
+            <path d="M6 11h12v2a6 6 0 0 1-12 0v-2z" stroke="currentColor" stroke-width="1.8"/>
+            <path d="M9 19h6M10 22h4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <div class="msg__content">
+          <div class="msg__label">Assistente</div>
+
+          <div class="msg__meta">
+            <span class="badge badge--source"></span>
+            <span class="badge badge--latency hidden"></span>
+            <span class="badge badge--reviews hidden"></span>
+          </div>
+
+          <details class="msg__logs hidden">
+            <summary>
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none"><path d="M12 8v4l3 3M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0z" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+              Progresso da pesquisa
+            </summary>
+            <ol class="msg__logs-list"></ol>
+          </details>
+
+          <div class="msg__card">
+            <div class="msg__bubble msg__bubble--response"></div>
+          </div>
+
+          <section class="panel affiliates hidden">
+            <header class="panel__header panel__header--shop">
+              <div class="panel__title">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M6 6h15l-1.5 9H7.5L6 6zM6 6L5 3H2M9 20a1 1 0 1 0 0-2 1 1 0 0 0 0 2zM18 20a1 1 0 1 0 0-2 1 1 0 0 0 0 2z" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                <h3>Links de compra</h3>
+              </div>
+              <span class="panel__count"></span>
+            </header>
+            <ul class="affiliates__list"></ul>
+          </section>
+
+          <section class="panel reviews hidden">
+            <header class="panel__header panel__header--reviews">
+              <div class="panel__title">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>
+                <h3>Reviews na web</h3>
+              </div>
+              <span class="panel__count"></span>
+            </header>
+            <ul class="reviews__list"></ul>
+          </section>
+        </div>
+      </article>
+    </template>
+
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/dompurify@3.2.6/dist/purify.min.js"></script>
+    <script src="app.js"></script>
+  </body>
+</html>
